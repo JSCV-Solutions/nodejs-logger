@@ -106,11 +106,11 @@ jobs:
       - name: Install PNPM
         uses: pnpm/action-setup@v4
         with:
-          version: '10.15.0'
+          version: '12.4.2'
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '22.18.0'
+          node-version: '24.21.0'
           registry-url: 'https://registry.npmjs.org'
       - name: Publish to NPM
         env:
