@@ -103,6 +103,16 @@ jobs:
           rm artifact.zip
 
           echo "Artifact downloaded and extracted into dist/"
+      - name: Get package version
+        id: package-version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          MAJOR=$(echo "$VERSION" | cut -d. -f1)
+          MINOR=$(echo "$VERSION" | cut -d. -f2)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
+          echo "major-minor=$MAJOR.$MINOR" >> "$GITHUB_OUTPUT"
+          echo "Package version: $VERSION (major: $MAJOR, major.minor: $MAJOR.$MINOR)"
       - name: Install PNPM
         uses: pnpm/action-setup@v4
         with:
@@ -115,4 +125,12 @@ jobs:
       - name: Publish to NPM
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
+        run: |
+          npm publish --provenance --access public --tag latest
+          PKG_NAME=$(node -p "require('./package.json').name")
+          VERSION="${{ steps.package-version.outputs.version }}"
+          MAJOR="${{ steps.package-version.outputs.major }}"
+          MAJOR_MINOR="${{ steps.package-version.outputs.major-minor }}"
+          npm dist-tag add "$PKG_NAME@$VERSION" latest
+          npm dist-tag add "$PKG_NAME@$VERSION" "$MAJOR"
+          npm dist-tag add "$PKG_NAME@$VERSION" "$MAJOR_MINOR"
